@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: campuseats-db
+    environment:
+      POSTGRES_DB: campuseats
+      POSTGRES_USER: campuseats
+      POSTGRES_PASSWORD: campuseats
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campuseats -d campuseats"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  cache:
+    image: redis:7-alpine
+    container_name: campuseats-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - datos_redis:/data
+
+  api:
+    build: .
+    container_name: campuseats-api
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://campuseats:campuseats@db:5432/campuseats
+      REDIS_URL: redis://cache:6379
+      JWT_SECRET: cambia-este-secreto-en-produccion-por-uno-largo
+      JWT_EXPIRA: 4h
+      COP_USD_RATE: 0.00025
+      ADMIN_PASSWORD: Admin123!
+      CUSTOMER_PASSWORD: Cliente123!
+    ports:
+      - "4000:4000"
+    volumes:
+      - fotos:/app/uploads
+
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    ports:
+      - "8080:8080"
+
+volumes:
+  datos_pg:
+  datos_redis:
+  fotos:

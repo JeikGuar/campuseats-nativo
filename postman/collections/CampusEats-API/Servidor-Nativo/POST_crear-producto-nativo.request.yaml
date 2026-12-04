@@ -1,0 +1,15 @@
+$kind: http-request
+name: Create product (native)
+order: 3000
+method: POST
+url: '{{nativeBaseUrl}}/api/productos'
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Jugo natural",
+      "precio": 4000,
+      "stock": 50
+    }

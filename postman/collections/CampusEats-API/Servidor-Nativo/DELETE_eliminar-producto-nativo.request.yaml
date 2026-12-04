@@ -1,0 +1,7 @@
+$kind: http-request
+name: Delete product (native)
+order: 5000
+method: DELETE
+url: '{{nativeBaseUrl}}/api/productos/1'
+auth:
+  type: noauth

@@ -1,0 +1,11 @@
+$kind: http-request
+name: Adjust stock (ADMIN)
+order: 5000
+method: PATCH
+url: '{{baseUrl}}/api/productos/1/stock'
+body:
+  type: json
+  content: |-
+    {
+      "delta": 10
+    }

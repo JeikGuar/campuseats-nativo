@@ -1,0 +1,7 @@
+$kind: http-request
+name: List all products (native)
+order: 1000
+method: GET
+url: '{{nativeBaseUrl}}/api/productos'
+auth:
+  type: noauth

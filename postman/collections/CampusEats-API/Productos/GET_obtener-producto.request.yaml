@@ -1,0 +1,7 @@
+$kind: http-request
+name: 'Get product by ID'
+order: 2000
+method: GET
+url: '{{baseUrl}}/api/productos/1'
+auth:
+  type: noauth

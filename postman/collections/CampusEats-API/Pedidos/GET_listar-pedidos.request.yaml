@@ -1,0 +1,5 @@
+$kind: http-request
+name: List orders (authenticated)
+order: 1000
+method: GET
+url: '{{baseUrl}}/api/pedidos'

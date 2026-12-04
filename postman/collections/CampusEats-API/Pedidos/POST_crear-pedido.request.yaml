@@ -1,0 +1,14 @@
+$kind: http-request
+name: Create order (CLIENTE)
+order: 3000
+method: POST
+url: '{{baseUrl}}/api/pedidos'
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        { "productoId": 1, "cantidad": 2 },
+        { "productoId": 3, "cantidad": 1 }
+      ]
+    }

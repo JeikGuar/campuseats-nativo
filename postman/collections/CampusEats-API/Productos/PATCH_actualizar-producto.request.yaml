@@ -1,0 +1,15 @@
+$kind: http-request
+name: Update product (ADMIN)
+order: 4000
+method: PATCH
+url: '{{baseUrl}}/api/productos/1'
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Almuerzo especial",
+      "precio": 13000,
+      "disponible": true,
+      "descripcion": "Menú del día con sopa y seco",
+      "categoria": "Almuerzos"
+    }

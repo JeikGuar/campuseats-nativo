@@ -1,0 +1,12 @@
+@baseUrl = http://localhost:4000
+@token = pega-aqui-el-jwt
+
+### Registrar cliente
+POST {{baseUrl}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana Estudiante",
+  "email": "ana.nueva@ucaldas.edu.co",
+  "password": "ClaveSegura123"
+}

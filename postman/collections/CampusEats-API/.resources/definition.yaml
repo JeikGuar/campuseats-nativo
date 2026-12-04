@@ -1,0 +1,21 @@
+$kind: collection
+name: CampusEats API
+description: |-
+  API REST para la plataforma CampusEats. Incluye autenticación JWT, gestión de productos, pedidos y usuarios.
+  
+  **Variables de colección:**
+  - `baseUrl`: URL base del servidor Express (default: http://localhost:3000)
+  - `token`: JWT token obtenido al hacer login (se guarda automáticamente)
+  - `nativeBaseUrl`: URL base del servidor nativo (default: http://localhost:3000)
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+variables:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: token
+    value: ''
+  - key: nativeBaseUrl
+    value: 'http://localhost:3000'

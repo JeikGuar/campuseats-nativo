@@ -1,0 +1,15 @@
+$kind: http-request
+name: Register a new user
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/auth/registro'
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Juan Pérez",
+      "email": "juan@example.com",
+      "password": "password123"
+    }

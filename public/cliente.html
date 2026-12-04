@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CampusEats — Mi pedido en vivo</title>
+</head>
+<body>
+  <h1>Mi pedido en vivo</h1>
+  <p>Token JWT (sin "Bearer"): <input id="token" size="60"> <button id="conectar">Conectar</button></p>
+
+  <h2>Mis pedidos</h2>
+  <ul id="pedidos"></ul>
+
+  <h2>Eventos</h2>
+  <ul id="eventos"></ul>
+
+  <h2>Hablar con la cocina</h2>
+  <input id="mensaje-cocina" maxlength="240" placeholder="¿Cuánto falta?">
+  <button id="preguntar-cocina" disabled>Preguntar a la cocina</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    function agregar(texto) {
+      const li = document.createElement('li');
+      li.textContent = new Date().toLocaleTimeString() + ' — ' + texto;
+      document.getElementById('eventos').prepend(li);
+    }
+
+    // Semana 10, paso 5: el estado ACTUAL sale de la API REST (la fuente de verdad)
+    let socket;
+
+    async function cargarPedidos(token) {
+      const respuesta = await fetch('/api/pedidos', {
+        headers: { Authorization: 'Bearer ' + token }, // aquí sí va "Bearer": es HTTP
+      });
+      if (!respuesta.ok) return agregar('❌ No se pudieron cargar los pedidos: ' + respuesta.status);
+      const datos = await respuesta.json();
+      const lista = document.getElementById('pedidos');
+      lista.innerHTML = '';
+      for (const pedido of datos) {
+        const li = document.createElement('li');
+        li.id = 'pedido-' + pedido.id;
+        li.textContent = `#${pedido.id} · $${pedido.total.toLocaleString('es-CO')} · ${pedido.estado}`;
+        lista.append(li);
+      }
+    }
+
+    document.getElementById('conectar').addEventListener('click', () => {
+      const token = document.getElementById('token').value.trim();
+      socket = io({ auth: { token } });
+
+      document.getElementById('preguntar-cocina').disabled = false;
+
+      // En cada conexión (también al RECONECTAR) se vuelve a pedir el estado:
+      // lo que pasó mientras estábamos desconectados no llega por el socket
+      socket.on('connect', () => {
+        agregar('✅ Conectado en tiempo real');
+        cargarPedidos(token);
+      });
+      socket.on('connect_error', (e) => agregar('❌ Rechazado: ' + e.message));
+
+      // El socket solo ACTUALIZA lo que ya está en pantalla
+      socket.on('pedido:estado', (d) => {
+        agregar(`🍽️ Tu pedido #${d.id} ahora está: ${d.estado}`);
+        const li = document.getElementById('pedido-' + d.id);
+        if (li) li.textContent = li.textContent.replace(/[A-Z]+$/, d.estado);
+        else cargarPedidos(token); // un pedido que aún no estaba en la lista
+      });
+    });
+
+    document.getElementById('preguntar-cocina').addEventListener('click', () => {
+      const entrada = document.getElementById('mensaje-cocina');
+      const mensaje = entrada.value.trim();
+      if (!socket?.connected || !mensaje) return;
+            socket.emit('ping-cocina', mensaje);
+      agregar('💬 Pregunta enviada a la cocina');
+      entrada.value = '';
+    });
+  </script>
+</body>
+</html>

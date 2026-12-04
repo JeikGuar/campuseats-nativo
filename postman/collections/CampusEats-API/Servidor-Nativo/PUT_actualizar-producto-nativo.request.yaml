@@ -1,0 +1,15 @@
+$kind: http-request
+name: Update product (native)
+order: 4000
+method: PUT
+url: '{{nativeBaseUrl}}/api/productos/1'
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Jugo de mora",
+      "precio": 4500,
+      "stock": 40
+    }

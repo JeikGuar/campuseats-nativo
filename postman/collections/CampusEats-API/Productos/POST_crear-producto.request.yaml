@@ -1,0 +1,13 @@
+$kind: http-request
+name: Create product (ADMIN)
+order: 3000
+method: POST
+url: '{{baseUrl}}/api/productos'
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Almuerzo del día",
+      "precio": 12000,
+      "stock": 25
+    }

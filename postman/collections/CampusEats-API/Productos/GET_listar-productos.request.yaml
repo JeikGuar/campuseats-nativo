@@ -1,0 +1,14 @@
+$kind: http-request
+name: List all products
+order: 1000
+method: GET
+url: '{{baseUrl}}/api/productos'
+auth:
+  type: noauth
+queryParams:
+  - key: disponibles
+    value: 'true'
+    disabled: true
+  - key: buscar
+    value: almuerzo
+    disabled: true
