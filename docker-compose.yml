@@ -1,13 +1,10 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: campuseats-db
     environment:
       POSTGRES_DB: campuseats
       POSTGRES_USER: campuseats
       POSTGRES_PASSWORD: campuseats
-    ports:
-      - "5432:5432"
     volumes:
       - datos_pg:/var/lib/postgresql/data
     healthcheck:
@@ -18,32 +15,74 @@ services:
 
   cache:
     image: redis:7-alpine
-    container_name: campuseats-redis
     command: redis-server --appendonly yes
     volumes:
       - datos_redis:/data
 
-  api:
+  core:
     build: .
-    container_name: campuseats-api
     depends_on:
       db:
         condition: service_healthy
       cache:
         condition: service_started
     environment:
-      PORT: 4000
+      PORT: 4001
       DATABASE_URL: postgresql://campuseats:campuseats@db:5432/campuseats
       REDIS_URL: redis://cache:6379
-      JWT_SECRET: cambia-este-secreto-en-produccion-por-uno-largo
-      JWT_EXPIRA: 4h
-      COP_USD_RATE: 0.00025
-      ADMIN_PASSWORD: Admin123!
-      CUSTOMER_PASSWORD: Cliente123!
-    ports:
-      - "4000:4000"
+      PAGOS_URL: http://pagos:4003
+      NOTIFICACIONES_URL: http://notificaciones:4002
+      TOKEN_INTERNO: ${TOKEN_INTERNO:-campuseats-servicios-local}
+      TZ: America/Bogota
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-local}
+      JWT_EXPIRA: ${JWT_EXPIRA:-4h}
+      COP_USD_RATE: ${COP_USD_RATE:-0.00025}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
+      CUSTOMER_PASSWORD: ${CUSTOMER_PASSWORD:-Cliente123!}
     volumes:
       - fotos:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4001/salud').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  notificaciones:
+    build: ./servicios/notificaciones
+    command: node src/server.js
+    environment:
+      PORT: 4002
+      TOKEN_INTERNO: ${TOKEN_INTERNO:-campuseats-servicios-local}
+    expose:
+      - "4002"
+
+  pagos:
+    build: ./servicios/pagos
+    command: node src/server.js
+    environment:
+      PORT: 4003
+      TOKEN_INTERNO: ${TOKEN_INTERNO:-campuseats-servicios-local}
+    expose:
+      - "4003"
+
+  gateway:
+    build: ./servicios/gateway
+    command: node src/server.js
+    depends_on:
+      core:
+        condition: service_healthy
+      notificaciones:
+        condition: service_started
+      pagos:
+        condition: service_started
+    environment:
+      PORT: 4000
+      CORE_URL: http://core:4001
+      NOTIFICACIONES_URL: http://notificaciones:4002
+      PAGOS_URL: http://pagos:4003
+    ports:
+      - "4000:4000"
 
   adminer:
     image: adminer:4

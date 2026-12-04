@@ -49,6 +49,7 @@ model Pedido {
   id        Int          @id @default(autoincrement())
   estado    EstadoPedido @default(RECIBIDO)
   total     Int
+  pagoRef   String?   @unique
   creadoEn  DateTime     @default(now())
   usuarioId Int
   usuario   Usuario      @relation(fields: [usuarioId], references: [id])

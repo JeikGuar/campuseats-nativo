@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "start:gateway": "node servicios/gateway/src/server.js",
+    "start:notificaciones": "node servicios/notificaciones/src/server.js",
+    "start:pagos": "node servicios/pagos/src/server.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -14,6 +17,7 @@
     "dotenv": "17.4.2",
     "express": "^4.19.2",
     "express-validator": "^7.3.2",
+    "http-proxy-middleware": "^4.2.1",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
